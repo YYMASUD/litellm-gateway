@@ -1,0 +1,17 @@
+name: Backend integration
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      POSTGRES_PASSWORD: ephemeral_ci_fixture
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose run --build --rm smoke
+      - if: failure()
+        run: docker compose logs api migrate
+      - if: always()
+        run: docker compose down -v
